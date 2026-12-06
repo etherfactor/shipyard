@@ -49,7 +49,7 @@ export class OrderDetailComponent {
   readonly isLoading$$ = computed(() => this.isLoadingStack$$() > 0);
   private readonly isLoadingStack$$ = signal(0);
 
-  readonly isEditing$$ = signal(false);
+  readonly isEditing$$ = computed(() => true);
 
   readonly actions$$ = computed(() => {
     const actions: NavbarAction[] = [];
@@ -58,33 +58,16 @@ export class OrderDetailComponent {
     if (!this.isLoading$$()) {
       const hasWrite = this.$session.hasCapability(SecurableType.Order, PermissionId.Write);
       const hasDelete = this.$session.hasCapability(SecurableType.Order, PermissionId.Delete);
-      if (!this.isEditing$$()) {
-        if (hasWrite) {
-          actions.push({
-            icon: "bi-pencil",
-            label: "Edit",
-            callback: this.onEdit,
-          });
-        }
-        if (hasDelete) {
-          actions.push({
-            icon: "bi-trash",
-            label: "Delete",
-            callback: this.onDelete,
-          });
-        }
-      } else {
-        actions.push({
-          icon: "bi-save",
-          label: "Save",
-          callback: this.onSave,
-        });
-        actions.push({
-          icon: "bi-x-square",
-          label: "Cancel",
-          callback: this.onCancel,
-        });
-      }
+      actions.push({
+        icon: "bi-save",
+        label: "Save",
+        callback: this.onSave,
+      });
+      actions.push({
+        icon: "bi-x-square",
+        label: "Cancel",
+        callback: this.onCancel,
+      });
     }
 
     return actions;
@@ -119,7 +102,8 @@ export class OrderDetailComponent {
       this.order$$.set({} as Order);
       this.form$$.set(orderForm(this.$form, {} as Order));
 
-      this.onEdit();
+      this.defaultItems$$.set([{ orderId: 0 } as OrderItem]);
+      this.init();
     }
   }
 
@@ -140,7 +124,13 @@ export class OrderDetailComponent {
       const data = await exec.data;
 
       this.order$$.set(data);
-      this.defaultItems$$.set(data.orderItems ?? []);
+
+      const items = data.orderItems ?? [];
+      if (items.length === 0) {
+        items.push({ orderId: 0 } as OrderItem);
+      }
+
+      this.defaultItems$$.set(items);
       this.init();
     } finally {
       this.isLoadingStack$$.set(this.isLoadingStack$$() - 1);
@@ -152,19 +142,16 @@ export class OrderDetailComponent {
     this.itemForms = this.defaultItems$$().map(item => orderItemForm(this.$form, item));
   }
 
-  @Bound async onEdit() {
-    this.isEditing$$.set(true);
-  }
-
   @Bound onDelete() {
 
   }
 
   @Bound async onSave() {
+    const id = this.id$$();
     const record = this.order$$();
     const form = this.form$$();
 
-    if (!record || !form)
+    if (!form || (id && !record))
       return;
 
     if (form.invalid) {
@@ -174,6 +161,7 @@ export class OrderDetailComponent {
 
     if (this.itemForms.some(form => form.invalid)) {
       for (const form of this.itemForms) {
+        console.log(form);
         form.markAllAsTouched();
       }
       return;
@@ -182,9 +170,9 @@ export class OrderDetailComponent {
     this.isLoadingStack$$.set(this.isLoadingStack$$() + 1);
     try {
       const data = getDirtyFormValues(form);
-      if (this.id$$()) {
-        const single = this.$order.update(record.id, data);
-        await this.saveItems(record.id);
+      if (id) {
+        const single = this.$order.update(record!.id, data);
+        await this.saveItems(record!.id);
         await this.load(single);
         this.onCancel();
       } else {
@@ -192,7 +180,7 @@ export class OrderDetailComponent {
         const created = await create.data;
         await this.saveItems(created.id);
         this.id$$.set(created.id);
-        this.$router.navigate(["/users", created.id]);
+        this.$router.navigate(["/orders", created.id]);
       }
     } finally {
       this.isLoadingStack$$.set(this.isLoadingStack$$() - 1);
@@ -216,9 +204,9 @@ export class OrderDetailComponent {
   }
 
   @Bound onCancel() {
-    if (this.id$$()) {
-      this.isEditing$$.set(false);
-      this.init();
+    const id = this.id$$();
+    if (id) {
+      this.$router.navigate(["/orders", id]);
     } else {
       this.$router.navigate(["/orders"]);
     }

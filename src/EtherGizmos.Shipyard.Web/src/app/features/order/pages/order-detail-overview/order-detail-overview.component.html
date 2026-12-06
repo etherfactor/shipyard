@@ -17,6 +17,93 @@
 <div class="row">
   <div class="col-md-7">
 
+    <!-- Order Summary -->
+    <div class="row">
+      <div class="col-12 mt-3">
+        <detail-box icon="bi-bag" text="Summary">
+          <div class="row">
+
+            <div class="col-md-6 mt-3">
+              <label for="source" class="small text-muted">
+                Source
+              </label>
+              <div id="source">
+                @if (record.source) {
+                {{record.source}}
+                } @else {
+                Unknown
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label for="orderNumber" class="small text-muted">
+                Order number
+              </label>
+              <div id="orderNumber">
+                @if (record.orderNumber) {
+                {{record.orderNumber}}
+                } @else {
+                Unknown
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label for="orderedOn" class="small text-muted">
+                Ordered on
+              </label>
+              <div id="orderedOn">
+                @if (record.orderedOn) {
+                {{record.orderedOn.toLocaleString(DateTime.DATE_MED)}}
+                } @else {
+                Unknown
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label for="totalPrice" class="small text-muted">
+                Total price
+              </label>
+              <div id="totalPrice">
+                @if (record.totalPrice !== undefined && record.totalPrice !== null) {
+                {{record.totalPrice | currency}}
+                } @else {
+                Unknown
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label for="shipDate" class="small text-muted">
+                Estimated shipping
+              </label>
+              <div id="shipDate">
+                {{getEstimatedShipping()}}
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label for="orderUrl" class="small text-muted">
+                Order URL
+              </label>
+              <div id="orderUrl">
+                @if (record.orderUrl) {
+                <a [href]="record.orderUrl">
+                  View order at merchant <span class="bi bi-box-arrow-up-right"></span>
+                </a>
+                } @else {
+                Unknown
+                }
+              </div>
+            </div>
+
+          </div>
+        </detail-box>
+      </div>
+    </div>
+
     <!-- Purchased Items -->
     <div class="row">
       <div class="col-12 mt-3">
@@ -126,24 +213,99 @@
 
   <div class="col-md-5">
 
-    <!-- Order Summary -->
-    <div class="row">
-      <div class="col-12 mt-3">
-        <detail-box icon="bi-bag" text="Summary">
-          <div class="row">
-
-          </div>
-        </detail-box>
-      </div>
-    </div>
-
     <!-- Shipments -->
     <div class="row">
       <div class="col-12 mt-3">
-        <detail-box icon="bi-box-seam" text="Shipments">
-          <div class="row">
+        <detail-box icon="bi-box-seam" text="Shipments" [buttons]="fulfillmentButtons$$()">
 
+          @let fulfillments = fulfillments$$();
+          @for (fulfillment of fulfillments; track fulfillment.id) {
+          <div class="row">
+            <div class="col-12">
+              <div class="box item-box mt-3">
+                <div class="box-title mt-2 d-flex align-items-center justify-content-between">
+                  <strong>Test</strong>
+                  <span class="badge text-bg-info ms-2">Shipped</span>
+                </div>
+
+                <div class="row mt-3">
+                  <div class="col">
+                    <div class="small text-muted">
+                      {{fulfillment.sender}}
+                      ·
+                      @if (fulfillment.receivedAt) {
+                      Received {{fulfillment.receivedAt.toLocaleString(DateTime.DATE_MED)}}
+                      } @else if (fulfillment.shippedOn) {
+                      Shipped {{fulfillment.shippedOn.toLocaleString(DateTime.DATE_MED)}}
+                      } @else {
+                      Not yet dispatched
+                      }
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <div class="small text-muted">
+                      @if (true) {
+                      <a [routerLink]="['/packages', 1]">
+                        Package #1
+                      </a>
+                      } @else {
+                      Untracked
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <hr class="mt-2 mb-0" />
+                  </div>
+                </div>
+
+                @let fulfillmentItems = fulfillment.orderFulfillmentItems ?? [];
+                @for (fulfillmentItem of fulfillmentItems; track fulfillmentItem.id) {
+                @let item = findItem(fulfillmentItem);
+                <div class="row mt-2">
+                  <div class="col">
+                    <div class="small text-muted">
+                      {{item.description}}
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <div class="small text-muted">
+                      {{fulfillmentItem.expectedQuantity}} expected
+                    </div>
+                  </div>
+                </div>
+                }
+
+                <div class="row">
+                  <div class="col-12">
+                    <hr class="mt-2 mb-0" />
+                  </div>
+                </div>
+
+                <div class="row mt-2 align-items-center">
+                  <div class="col">
+                    <div class="small text-muted">
+                      Awaiting shipping
+                    </div>
+                  </div>
+                  <div class="col-auto d-flex gap-1">
+                    <button class="btn btn-primary btn-sm">
+                      <span class="bi bi-box-seam"></span>
+                      Mark shipped
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm">
+                      <span class="bi bi-pencil"></span>
+                      Edit
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+          }
+
         </detail-box>
       </div>
     </div>

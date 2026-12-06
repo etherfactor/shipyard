@@ -43,7 +43,7 @@ export const ORDER_ROUTES: ExtendedRoute[] = [
     }
   },
   {
-    path: ":orderId",
+    path: ":orderId/edit",
     pathMatch: "full",
     loadComponent: () => import("./pages/order-detail/order-detail.component").then(m => m.OrderDetailComponent),
     title: "Shipyard | Order #:orderId",
@@ -64,7 +64,7 @@ export const ORDER_ROUTES: ExtendedRoute[] = [
     },
   },
   {
-    path: ":orderId/overview",
+    path: ":orderId",
     pathMatch: "full",
     loadComponent: () => import("./pages/order-detail-overview/order-detail-overview.component").then(m => m.OrderDetailOverviewComponent),
     title: "Shipyard | Order #:orderId",

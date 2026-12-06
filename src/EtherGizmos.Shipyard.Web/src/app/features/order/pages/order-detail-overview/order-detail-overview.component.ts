@@ -1,9 +1,12 @@
 import { CurrencyPipe } from "@angular/common";
 import { Component, computed, effect, inject, OnInit, signal } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
+import { FormsModule } from "@angular/forms";
+import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { EntitySingle } from "@ethergizmos/odata-fluent-client";
-import { DetailBoxComponent } from "../../../../shared/components/detail-box/detail-box.component";
+import { DateTime } from "luxon";
+import { DetailBoxButton, DetailBoxComponent } from "../../../../shared/components/detail-box/detail-box.component";
 import { DetailHeaderComponent } from "../../../../shared/components/detail-header/detail-header.component";
+import { InputLuxonDateComponent } from "../../../../shared/components/input-luxon-date/input-luxon-date.component";
 import { ReadonlyFormDirective } from "../../../../shared/directives/readonly-form/readonly-form.directive";
 import { NavbarActionService } from "../../../../shared/services/navbar-action/navbar-action.service";
 import { Bound } from "../../../../shared/utilities/bound/bound.util";
@@ -12,6 +15,8 @@ import { UserSessionService } from "../../../login/services/user-session/user-se
 import { PermissionId } from "../../../security/models/permission-id";
 import { SecurableType } from "../../../security/models/securable-type";
 import { Order } from "../../models/order";
+import { OrderFulfillment } from "../../models/order-fulfillment";
+import { OrderFulfillmentItem } from "../../models/order-fulfillment-item";
 import { OrderFulfillmentStatusType } from "../../models/order-fulfillment-status-type";
 import { OrderService } from "../../services/order/order.service";
 
@@ -21,7 +26,10 @@ import { OrderService } from "../../services/order/order.service";
     CurrencyPipe,
     DetailBoxComponent,
     DetailHeaderComponent,
+    FormsModule,
+    InputLuxonDateComponent,
     ReadonlyFormDirective,
+    RouterModule,
   ],
   templateUrl: "./order-detail-overview.component.html",
   styleUrl: "./order-detail-overview.component.scss",
@@ -36,6 +44,21 @@ export class OrderDetailOverviewComponent implements OnInit {
   readonly id$$ = signal<number | undefined>(undefined);
   readonly order$$ = signal<Order | undefined>(undefined);
   readonly items$$ = computed(() => this.order$$()?.orderItems ?? []);
+  readonly fulfillments$$ = computed(() => /*this.order$$()?.orderFulfillments ?? []*/[
+    {
+      id: 1,
+      sender: "Somebody",
+      shippedOn: DateTime.now().startOf("day"),
+      orderFulfillmentStatusType: OrderFulfillmentStatusType.Shipped,
+      orderFulfillmentItems: [
+        {
+          id: 1,
+          orderItemId: 1,
+          expectedQuantity: 1,
+        },
+      ] as OrderFulfillmentItem[],
+    } as OrderFulfillment,
+  ]);
 
   private readonly distribution$$ = computed(() => {
     const order = this.order$$();
@@ -60,7 +83,7 @@ export class OrderDetailOverviewComponent implements OnInit {
         actions.push({
           icon: "bi-pencil",
           label: "Edit",
-          callback: () => this.$router.navigate(["/orders", this.id$$()]),
+          callback: () => this.$router.navigate(["/orders", this.id$$(), "edit"]),
         });
       }
       if (hasDelete) {
@@ -73,6 +96,18 @@ export class OrderDetailOverviewComponent implements OnInit {
     }
 
     return actions;
+  });
+
+  readonly fulfillmentButtons$$ = computed<DetailBoxButton[]>(() => {
+    const buttons: DetailBoxButton[] = [];
+
+    buttons.push({
+      color: "primary",
+      text: "Create shipment",
+      callback: this.newFulfillment,
+    });
+
+    return buttons;
   });
 
   constructor() {
@@ -188,9 +223,39 @@ export class OrderDetailOverviewComponent implements OnInit {
     return fragments.join(" · ");
   }
 
+  protected getEstimatedShipping() {
+    const order = this.order$$();
+    if (!order)
+      return "Unknown";
+
+    const start = order.expectedShipStartOn;
+    const end = order.expectedShipEndOn;
+    if (!start && !end)
+      return "Unknown";
+
+    if (start && !end)
+      return `After ${start.toLocaleString(DateTime.DATE_MED)}`;
+
+    if (!start && end)
+      return `Before ${end.toLocaleString(DateTime.DATE_MED)}`;
+
+    return `${start?.toLocaleString(DateTime.DATE_MED)} – ${end?.toLocaleString(DateTime.DATE_MED)}`;
+  }
+
+  protected findItem(fulfillmentItem: OrderFulfillmentItem) {
+    const items = this.items$$();
+    return items.find(item => item.id === fulfillmentItem.orderItemId)!;
+  }
+
   @Bound onDelete() {
 
   }
+
+  @Bound newFulfillment() {
+
+  }
+
+  DateTime = DateTime;
 }
 
 interface FulfillmentNumber {

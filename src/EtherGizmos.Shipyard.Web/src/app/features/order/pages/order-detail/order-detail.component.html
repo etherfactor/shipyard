@@ -83,21 +83,6 @@
           </div>
         </div>
 
-        <div class="col-md-12">
-          <div class="row mt-3">
-            <label for="orderUrl" class="col-sm-2 col-form-label">
-              Order URL
-            </label>
-            <div class="col-sm-10">
-              <input id="orderUrl"
-                     type="text"
-                     placeholder="https://..."
-                     formControlName="orderUrl"
-                     [readonlyForm]="!isEditing$$()" />
-            </div>
-          </div>
-        </div>
-
         <div class="col-md-6">
           <div class="row mt-3">
             <label for="expectedShipStartOn" class="col-sm-4 col-form-label">
@@ -120,6 +105,21 @@
               <input-luxon-date id="expectedShipEndOn"
                                 formControlName="expectedShipEndOn"
                                 [readonly]="!isEditing$$()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <div class="row mt-3">
+            <label for="orderUrl" class="col-sm-2 col-form-label">
+              Order URL
+            </label>
+            <div class="col-sm-10">
+              <input id="orderUrl"
+                     type="text"
+                     placeholder="https://..."
+                     formControlName="orderUrl"
+                     [readonlyForm]="!isEditing$$()" />
             </div>
           </div>
         </div>
@@ -211,7 +211,7 @@
               <!-- Actions -->
               @if (isEditing$$()) {
               <td>
-                <button class="btn btn-sm btn-danger" (click)="removeItem(i)" [disabled]="form.disabled">
+                <button class="btn btn-sm btn-danger" (click)="removeItem(i)" [disabled]="form.disabled || itemForms.length <= 1">
                   <span class="bi bi-x"></span>
                 </button>
               </td>
