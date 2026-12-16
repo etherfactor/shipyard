@@ -1,19 +1,52 @@
+import { DestroyRef } from "@angular/core";
 import { AbstractControl, ControlConfig, FormArray, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators, ɵElement } from "@angular/forms";
 import { DateTime, Duration, Interval } from "luxon";
 import { Guid } from "../../types/guid/guid";
 
 export type DefaultControlTypes = DateTime | Duration | Guid | Interval;
 
-export function formFactoryForModel<TModel, TControlTypes = DefaultControlTypes>(builder: ($form: FormBuilder, model: TModel) => ControlConfigMap<TModel, TControlTypes>) {
-  const result: FormFunction<TModel, TControlTypes> = ($form: FormBuilder, model: TModel | undefined): TypedFormGroup<TModel, TControlTypes> => {
-    if (model === undefined || model === null)
-      return undefined!;
+export function formFactoryForModel<TModel, TControlTypes = DefaultControlTypes>(
+  builder: ($form: FormBuilder, model: TModel) => ControlConfigMap<TModel, TControlTypes>,
+): FormFunction<TModel, TControlTypes>;
+export function formFactoryForModel<TModel, TControlTypes = DefaultControlTypes>(
+  builder: ($form: FormBuilder, model: TModel) => ControlConfigMap<TModel, TControlTypes>,
+  modify: ($destroy: DestroyRef, form: TypedFormGroup<TModel, TControlTypes>) => void,
+): FormFunctionDestroy<TModel, TControlTypes>;
+export function formFactoryForModel<TModel, TControlTypes = DefaultControlTypes>(
+  builder: ($form: FormBuilder, model: TModel) => ControlConfigMap<TModel, TControlTypes>,
+  modify?: ($destroy: DestroyRef, form: TypedFormGroup<TModel, TControlTypes>) => void,
+) {
+  if (modify) {
+    const result: FormFunctionDestroy<TModel, TControlTypes> = (
+      $form: FormBuilder,
+      $destroy: DestroyRef,
+      model: TModel | undefined,
+    ): TypedFormGroup<TModel, TControlTypes> => {
+      if (model === undefined || model === null)
+        return undefined!;
 
-    const config = builder($form, model);
-    return $form.nonNullable.group(config);
-  };
+      const config = builder($form, model);
+      const form = $form.nonNullable.group(config) as TypedFormGroup<TModel, TControlTypes>;
 
-  return result;
+      modify($destroy, form);
+      return form;
+    };
+
+    return result;
+  } else {
+    const result: FormFunction<TModel, TControlTypes> = (
+      $form: FormBuilder,
+      model: TModel | undefined,
+    ): TypedFormGroup<TModel, TControlTypes> => {
+      if (model === undefined || model === null)
+        return undefined!;
+
+      const config = builder($form, model);
+      return $form.nonNullable.group(config);
+    };
+
+    return result;
+  }
 }
 
 export function simpleForm<TModel, TControlTypes = never>($form: FormBuilder, model: TModel, builder: ($form: FormBuilder, model: TModel) => ControlConfigMap<TModel, TControlTypes>): TypedFormGroup<TModel, TControlTypes> {
@@ -58,6 +91,11 @@ type TypedFormGroupForUnion<TUnion, TControlTypes> = TUnion extends any ? TypedF
 export type FormFunction<TModel, TControlTypes = never> = {
   ($form: FormBuilder, model: TModel): TypedFormGroup<TModel, TControlTypes>;
   ($form: FormBuilder, model: TModel | undefined): TypedFormGroup<TModel, TControlTypes> | undefined;
+}
+
+export type FormFunctionDestroy<TModel, TControlTypes = never> = {
+  ($form: FormBuilder, $destroy: DestroyRef, model: TModel): TypedFormGroup<TModel, TControlTypes>;
+  ($form: FormBuilder, $destroy: DestroyRef, model: TModel | undefined): TypedFormGroup<TModel, TControlTypes> | undefined;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

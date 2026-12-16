@@ -30,6 +30,6 @@ export const orderFulfillmentItemForm = formFactoryForModel<OrderFulfillmentItem
   modifiedAt: [model.modifiedAt],
   orderFulfillmentId: [model.orderFulfillmentId, AppValidators.required],
   orderItemId: [model.orderItemId, AppValidators.required],
-  expectedQuantity: [model.expectedQuantity],
+  expectedQuantity: [model.expectedQuantity, AppValidators.required],
   receivedQuantity: [model.receivedQuantity],
 }));

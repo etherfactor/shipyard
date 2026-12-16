@@ -53,7 +53,7 @@ export const ORDER_ROUTES: ExtendedRoute[] = [
     data: {
       breadcrumb: {
         label: "Order #{orderId}",
-        link: "/orders/{orderId}",
+        link: "/orders/{orderId}/edit",
       },
       parentBreadcrumbs: [
         {
@@ -74,13 +74,63 @@ export const ORDER_ROUTES: ExtendedRoute[] = [
     data: {
       breadcrumb: {
         label: "Order #{orderId}",
-        link: "/orders/{orderId}/overview",
+        link: "/orders/{orderId}",
       },
       parentBreadcrumbs: [
         {
           label: "Order List",
           link: "/orders",
         },
+      ],
+    },
+  },
+  {
+    path: ":orderId/fulfillments/new",
+    pathMatch: "full",
+    loadComponent: () => import("./pages/order-fulfillment-detail/order-fulfillment-detail.component").then(m => m.OrderFulfillmentDetailComponent),
+    title: "Shipyard | Order #:orderId Fulfillments",
+    canActivate: [
+      authorizationGuard(SecurableType.Order, PermissionId.Read),
+    ],
+    data: {
+      breadcrumb: {
+        label: "New Fulfillment",
+        link: "/orders/{orderId}/fulfillments/new"
+      },
+      parentBreadcrumbs: [
+        {
+          label: "Order List",
+          link: "/orders",
+        },
+        {
+          label: "Order #{orderId}",
+          link: "/orders/{orderId}",
+        }
+      ],
+    },
+  },
+  {
+    path: ":orderId/fulfillments/:orderFulfillmentId",
+    pathMatch: "full",
+    loadComponent: () => import("./pages/order-fulfillment-detail/order-fulfillment-detail.component").then(m => m.OrderFulfillmentDetailComponent),
+    title: "Shipyard | Order #:orderId Fulfillments",
+    canActivate: [
+      authorizationGuard(SecurableType.Order, PermissionId.Read),
+    ],
+    data: {
+      breadcrumb: {
+        label: "Fulfillment #{orderFulfillmentId}",
+        link: "/orders/{orderId}/fulfillments/:orderFulfillmentId"
+      },
+      parentBreadcrumbs: [
+        {
+          label: "Order List",
+          link: "/orders",
+        },
+        {
+          label: "Order #{orderId}",
+          link: "/orders/{orderId}",
+        }
       ],
     },
   },

@@ -1,5 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { ODataClient } from "@ethergizmos/odata-fluent-client";
+import { SafeAny } from "@ethergizmos/odata-fluent-client/dist/src/utils/types";
 import { narrowValidator, o } from "../../../../shared/utilities/odata/odata.util";
 import { OrderFulfillment, OrderFulfillmentF, OrderFulfillmentZ } from "../../models/order-fulfillment";
 
@@ -39,11 +40,17 @@ export class OrderFulfillmentService {
   }
 
   create(record: Partial<OrderFulfillmentF>) {
-    return this.$set.create(record);
+    return this.$set.create({
+      ...record,
+      shippedOn: record.shippedOn?.toISODate() as SafeAny,
+    });
   }
 
   update(id: number, record: Partial<OrderFulfillmentF>) {
-    return this.$set.update(id, record);
+    return this.$set.update(id, {
+      ...record,
+      shippedOn: record.shippedOn?.toISODate() as SafeAny,
+    });
   }
 
   delete(id: number) {

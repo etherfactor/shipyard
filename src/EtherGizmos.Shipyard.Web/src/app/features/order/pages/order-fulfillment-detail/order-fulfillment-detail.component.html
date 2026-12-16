@@ -1,0 +1,274 @@
+@let record = fulfillment$$();
+@let form = form$$();
+
+<!-- Header -->
+<div class="row">
+  <div class="col-12 mt-3">
+    @if (record?.id) {
+    <detail-header [text]="'Shipment Details'"
+                   [subtext]="'Viewing shipment #' + id$$()" />
+    } @else {
+    <detail-header [text]="'Shipment Details'"
+                   [subtext]="'Creating new shipment'" />
+    }
+  </div>
+</div>
+
+@if (record && form) {
+
+<!-- Summary -->
+<div class="row" [formGroup]="form">
+  <div class="col-12 mt-3">
+    <detail-box icon="bi-bag" text="Order Summary">
+      <div class="row">
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="sender" class="col-sm-4 col-form-label">
+              Sender
+            </label>
+            <div class="col-sm-8">
+              <input id="sender"
+                     type="text"
+                     formControlName="sender"
+                     [readonlyForm]="!isEditing$$()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="trackingNumber" class="col-sm-4 col-form-label">
+              Tracking number
+            </label>
+            <div class="col-sm-8">
+              <div class="row align-items-center">
+                <div class="col">
+                  <input id="trackingNumber"
+                         type="text"
+                         [value]="123456"
+                         [readonlyForm]="true" />
+                </div>
+                <div class="col-auto">
+                  <a [routerLink]="['/packages', 1]" [queryParams]="{append: 1}">
+                    <span class="bi bi-box-arrow-up-right"></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="status" class="col-sm-4 col-form-label">
+              Status
+            </label>
+            <div class="col-sm-8">
+              <ng-select formControlName="orderFulfillmentStatusType"
+                         [clearable]="false"
+                         [selectOnTab]="true">
+                <ng-option [value]="OrderFulfillmentStatusType.Pending">
+                  <span class="bi bi-clock text-muted"></span>
+                  Pending
+                </ng-option>
+                <ng-option [value]="OrderFulfillmentStatusType.Shipped">
+                  <span class="bi bi-truck text-info"></span>
+                  Shipped
+                </ng-option>
+                <ng-option [value]="OrderFulfillmentStatusType.Received">
+                  <span class="bi bi-check-circle text-success"></span>
+                  Received
+                </ng-option>
+              </ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="shippedOn" class="col-sm-4 col-form-label">
+              Shipped on
+            </label>
+            <div class="col-sm-8">
+              @if (form.value.orderFulfillmentStatusType !== OrderFulfillmentStatusType.Pending) {
+              <input-luxon-date id="shippedOn"
+                                formControlName="shippedOn"
+                                [readonly]="!isEditing$$()" />
+              } @else {
+              <input id="shippedOn"
+                     type="text"
+                     value="Not shipped"
+                     [readonlyForm]="true" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="receivedBy" class="col-sm-4 col-form-label">
+              Received by
+            </label>
+            <div class="col-sm-8">
+              @if (record.receivedByUser) {
+              <input id="receivedBy"
+                     type="text"
+                     [value]="record.receivedByUser.fullName"
+                     [readonlyForm]="true" />
+              } @else {
+              <input id="receivedAt"
+                     type="text"
+                     value="Not received"
+                     [readonlyForm]="true" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="receivedAt" class="col-sm-4 col-form-label">
+              Received at
+            </label>
+            <div class="col-sm-8">
+              @if (form.controls.receivedAt.value) {
+              <input-luxon-datetime id="receivedAt"
+                                    formControlName="receivedAt"
+                                    [readonly]="true" />
+              } @else {
+              <input id="receivedAt"
+                     type="text"
+                     value="Not received"
+                     [readonlyForm]="true" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="resolvedBy" class="col-sm-4 col-form-label">
+              Resolved by
+            </label>
+            <div class="col-sm-8">
+              @if (record.resolvedByUser) {
+              <input id="resolvedBy"
+                     type="text"
+                     [value]="record.resolvedByUser.fullName"
+                     [readonlyForm]="true" />
+              } @else {
+              <input id="resolvedAt"
+                     type="text"
+                     value="Not resolved"
+                     [readonlyForm]="true" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mt-3">
+            <label for="resolvedAt" class="col-sm-4 col-form-label">
+              Resolved at
+            </label>
+            <div class="col-sm-8">
+              @if (form.controls.resolvedAt.value) {
+              <input-luxon-datetime id="resolvedAt"
+                                    formControlName="resolvedAt"
+                                    [readonly]="true" />
+              } @else {
+              <input id="resolvedAt"
+                     type="text"
+                     value="Not resolved"
+                     [readonlyForm]="true" />
+              }
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </detail-box>
+  </div>
+</div>
+
+<!-- Items -->
+<div class="row">
+  <div class="col-12 mt-3">
+    <detail-box icon="bi-list-ul" text="Included Items">
+      <div class="table-responsive mt-3">
+        <table class="table table-sm table-transparent table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th class="text-nowrap">Description</th>
+              <th class="text-nowrap" style="width: 1%; min-width: 100px;">Ordered</th>
+              <th class="text-nowrap" style="width: 1%; min-width: 100px;">Already assigned</th>
+              <th class="text-nowrap" style="width: 1%; min-width: 100px;">Remaining</th>
+              <th class="text-nowrap" style="width: 1%; min-width: 100px;">This shipment</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (itemForm of itemForms; let i = $index; track i) {
+            <tr [formGroup]="itemForm">
+              <!-- Description -->
+              <td class="align-middle">
+                {{getDescriptionFor(itemForm.value.orderItemId)}}
+              </td>
+
+              <!-- Ordered -->
+              <td class="text-end align-middle">
+                {{getTotalQuantityFor(itemForm.value.orderItemId)}}
+              </td>
+
+              <!-- Already assigned -->
+              <td class="text-end align-middle">
+                {{getAssignedQuantityFor(itemForm.value.orderItemId)}}
+              </td>
+
+              <!-- Remaining -->
+              <td class="text-end align-middle"
+                  [class.text-warning]="getRemainingQuantityFor(itemForm.value.orderItemId) > 0">
+                {{getRemainingQuantityFor(itemForm.value.orderItemId)}}
+              </td>
+
+              <!-- This shipment -->
+              <td>
+                <input id="expectedQuantity"
+                       type="number"
+                       style="text-align: end;"
+                       formControlName="expectedQuantity"
+                       [readonlyForm]="!isEditing$$()"
+                       formSize="small"
+                       min="0"
+                       [max]="getRemainingQuantityFor(itemForm.value.orderItemId)" />
+              </td>
+            </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+      <div class="row justify-content-end mt-3">
+        <div class="col-auto">
+          <button class="btn btn-primary btn-sm" (click)="addAllRemaining()">
+            <span class="bi bi-plus-square"></span>
+            Add all remaining
+          </button>
+        </div>
+      </div>
+    </detail-box>
+  </div>
+</div>
+}
+
+<!-- Loading Overlay (same pattern as carrier) -->
+@if (isLoading$$()) {
+<div style="position: fixed; top: 0; left: 0; height: 100%; width: 100%; background-color: color-mix(in srgb, var(--bs-body-bg) 50%, transparent); z-index: 100;">
+</div>
+<div style="position: fixed; top: 50%; left: 50%; transform: translateX(-50%) translateY(-50%); z-index: 100%;">
+  <div class="spinner-border" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+}

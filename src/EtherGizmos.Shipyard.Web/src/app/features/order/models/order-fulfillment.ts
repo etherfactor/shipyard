@@ -1,3 +1,5 @@
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { DateTime } from "luxon";
 import z from "zod";
 import { DateZ } from "../../../shared/types/date/date";
 import { DateTimeZ } from "../../../shared/types/datetime/datetime";
@@ -14,17 +16,17 @@ export const OrderFulfillmentZ = z.object({
   modifiedAt: DateTimeZ,
   orderId: z.number().int(),
   get order() {
-    return z.lazy(() => OrderZ);
+    return z.lazy(() => OrderZ).nullish();
   },
   sender: z.string().nullish(),
   orderFulfillmentStatusType: z.enum(OrderFulfillmentStatusType),
   shippedOn: DateZ.nullish(),
   receivedAt: DateTimeZ.nullish(),
   receivedByUserId: GuidZ.nullish(),
-  receivedByUser: z.lazy(() => UserZ),
+  receivedByUser: z.lazy(() => UserZ).nullish(),
   resolvedAt: DateTimeZ.nullish(),
   resolvedByUserId: GuidZ.nullish(),
-  resolvedByUser: z.lazy(() => UserZ),
+  resolvedByUser: z.lazy(() => UserZ).nullish(),
   resolvedReason: z.string().nullish(),
   get orderFulfillmentItems() {
     return z.lazy(() => OrderFulfillmentItemZ).array().nullish();
@@ -48,4 +50,19 @@ export const orderFulfillmentForm = formFactoryForModel<OrderFulfillmentF>(($for
   resolvedAt: [model.resolvedAt],
   resolvedByUserId: [model.resolvedByUserId],
   resolvedReason: [model.resolvedReason],
-}));
+}), ($destroy, form) => {
+  form.controls.orderFulfillmentStatusType.valueChanges.pipe(
+    takeUntilDestroyed($destroy),
+  ).subscribe(value => {
+    if (value !== OrderFulfillmentStatusType.Pending) {
+      form.controls.shippedOn.setValue(DateTime.now().startOf("day"));
+      form.controls.shippedOn.setValidators([AppValidators.required]);
+    } else {
+      form.controls.shippedOn.setValue(null);
+      form.controls.shippedOn.setValidators([]);
+    }
+    form.controls.shippedOn.markAsDirty();
+    form.controls.shippedOn.markAsTouched();
+    form.controls.shippedOn.updateValueAndValidity();
+  });
+});

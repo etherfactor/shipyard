@@ -11,8 +11,6 @@ import { Bound } from "../../../../shared/utilities/bound/bound.util";
 import { TypedFormGroup, getDirtyFormValues } from "../../../../shared/utilities/form/form.util";
 import { NavbarAction } from "../../../app/components/navbar-action/navbar-action.component";
 import { UserSessionService } from "../../../login/services/user-session/user-session.service";
-import { PermissionId } from "../../../security/models/permission-id";
-import { SecurableType } from "../../../security/models/securable-type";
 import { Order, OrderF, orderForm } from "../../models/order";
 import { OrderItem, OrderItemF, orderItemForm } from "../../models/order-item";
 import { OrderItemService } from "../../services/order-item/order-item.service";
@@ -56,8 +54,6 @@ export class OrderDetailComponent {
     const record = this.order$$();
 
     if (!this.isLoading$$()) {
-      const hasWrite = this.$session.hasCapability(SecurableType.Order, PermissionId.Write);
-      const hasDelete = this.$session.hasCapability(SecurableType.Order, PermissionId.Delete);
       actions.push({
         icon: "bi-save",
         label: "Save",
@@ -161,7 +157,6 @@ export class OrderDetailComponent {
 
     if (this.itemForms.some(form => form.invalid)) {
       for (const form of this.itemForms) {
-        console.log(form);
         form.markAllAsTouched();
       }
       return;

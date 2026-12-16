@@ -224,14 +224,43 @@
             <div class="col-12">
               <div class="box item-box mt-3">
                 <div class="box-title mt-2 d-flex align-items-center justify-content-between">
-                  <strong>Test</strong>
-                  <span class="badge text-bg-info ms-2">Shipped</span>
+                  <strong>
+                    Shipment #{{fulfillment.id}}
+                  </strong>
+                  @switch (fulfillment.orderFulfillmentStatusType) {
+
+                  @case (OrderFulfillmentStatusType.Pending) {
+                  <span class="badge text-bg-secondary ms-2">
+                    <span class="bi bi-clock"></span>
+                    Pending
+                  </span>
+                  }
+
+                  @case (OrderFulfillmentStatusType.Shipped) {
+                  <span class="badge text-bg-info ms-2">
+                    <span class="bi bi-truck"></span>
+                    Shipped
+                  </span>
+                  }
+
+                  @case (OrderFulfillmentStatusType.Received) {
+                  <span class="badge text-bg-info ms-2">
+                    <span class="bi bi-check-circle"></span>
+                    Received
+                  </span>
+                  }
+
+                  }
                 </div>
 
                 <div class="row mt-3">
                   <div class="col">
                     <div class="small text-muted">
+                      @if (fulfillment.sender) {
                       {{fulfillment.sender}}
+                      } @else {
+                      Unknown
+                      }
                       ·
                       @if (fulfillment.receivedAt) {
                       Received {{fulfillment.receivedAt.toLocaleString(DateTime.DATE_MED)}}
@@ -263,6 +292,7 @@
 
                 @let fulfillmentItems = fulfillment.orderFulfillmentItems ?? [];
                 @for (fulfillmentItem of fulfillmentItems; track fulfillmentItem.id) {
+                @if (fulfillmentItem.expectedQuantity > 0) {
                 @let item = findItem(fulfillmentItem);
                 <div class="row mt-2">
                   <div class="col">
@@ -277,6 +307,7 @@
                   </div>
                 </div>
                 }
+                }
 
                 <div class="row">
                   <div class="col-12">
@@ -286,19 +317,32 @@
 
                 <div class="row mt-2 align-items-center">
                   <div class="col">
-                    <div class="small text-muted">
-                      Awaiting shipping
-                    </div>
+                    <!--<div class="small text-muted">
+        Awaiting shipping
+      </div>-->
                   </div>
                   <div class="col-auto d-flex gap-1">
-                    <button class="btn btn-primary btn-sm">
+                    @switch (fulfillment.orderFulfillmentStatusType) {
+
+                    @case (OrderFulfillmentStatusType.Pending) {
+                    <button class="btn btn-primary btn-sm" (click)="markShipped(fulfillment)">
                       <span class="bi bi-box-seam"></span>
                       Mark shipped
                     </button>
-                    <button class="btn btn-outline-secondary btn-sm">
+                    }
+
+                    @case (OrderFulfillmentStatusType.Shipped) {
+                    <button class="btn btn-primary btn-sm" (click)="markReceived(fulfillment)">
+                      <span class="bi bi-box-seam"></span>
+                      Mark received
+                    </button>
+                    }
+
+                    }
+                    <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/orders', record.id, 'fulfillments', fulfillment.id]">
                       <span class="bi bi-pencil"></span>
                       Edit
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>

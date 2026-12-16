@@ -18,6 +18,7 @@ import { Order } from "../../models/order";
 import { OrderFulfillment } from "../../models/order-fulfillment";
 import { OrderFulfillmentItem } from "../../models/order-fulfillment-item";
 import { OrderFulfillmentStatusType } from "../../models/order-fulfillment-status-type";
+import { OrderFulfillmentService } from "../../services/order-fulfillment/order-fulfillment.service";
 import { OrderService } from "../../services/order/order.service";
 
 @Component({
@@ -36,6 +37,7 @@ import { OrderService } from "../../services/order/order.service";
 })
 export class OrderDetailOverviewComponent implements OnInit {
   private readonly $order = inject(OrderService);
+  private readonly $orderFulfillment = inject(OrderFulfillmentService);
   private readonly $navbarAction = inject(NavbarActionService);
   private readonly $route = inject(ActivatedRoute);
   private readonly $router = inject(Router);
@@ -44,21 +46,7 @@ export class OrderDetailOverviewComponent implements OnInit {
   readonly id$$ = signal<number | undefined>(undefined);
   readonly order$$ = signal<Order | undefined>(undefined);
   readonly items$$ = computed(() => this.order$$()?.orderItems ?? []);
-  readonly fulfillments$$ = computed(() => /*this.order$$()?.orderFulfillments ?? []*/[
-    {
-      id: 1,
-      sender: "Somebody",
-      shippedOn: DateTime.now().startOf("day"),
-      orderFulfillmentStatusType: OrderFulfillmentStatusType.Shipped,
-      orderFulfillmentItems: [
-        {
-          id: 1,
-          orderItemId: 1,
-          expectedQuantity: 1,
-        },
-      ] as OrderFulfillmentItem[],
-    } as OrderFulfillment,
-  ]);
+  readonly fulfillments$$ = computed(() => this.order$$()?.orderFulfillments ?? []);
 
   private readonly distribution$$ = computed(() => {
     const order = this.order$$();
@@ -247,15 +235,29 @@ export class OrderDetailOverviewComponent implements OnInit {
     return items.find(item => item.id === fulfillmentItem.orderItemId)!;
   }
 
+  protected async markShipped(fulfillment: OrderFulfillment) {
+    await this.$orderFulfillment.update(fulfillment.id, {
+      orderFulfillmentStatusType: OrderFulfillmentStatusType.Shipped,
+      shippedOn: DateTime.now().startOf("day"),
+    }).execute().result;
+
+    this.load();
+  }
+
+  protected async markReceived(fulfillment: OrderFulfillment) {
+    //TODO
+  }
+
   @Bound onDelete() {
 
   }
 
   @Bound newFulfillment() {
-
+    this.$router.navigate(["/orders", this.id$$(), "fulfillments", "new"]);
   }
 
   DateTime = DateTime;
+  OrderFulfillmentStatusType = OrderFulfillmentStatusType;
 }
 
 interface FulfillmentNumber {
@@ -283,7 +285,13 @@ interface FulfillmentDistribution {
 export function getDistribution(order: Order): Record<number, FulfillmentDistribution> {
   const map: Record<number, FulfillmentNumber> = {};
 
-  order.orderFulfillments?.reduce((map, fulfillment) => {
+  if (!order.orderFulfillments)
+    throw new Error("The order must $expand orderFulfillments");
+
+  if (order.orderFulfillments.some(f => !f.orderFulfillmentItems))
+    throw new Error("The fulfillment must expand orderFulfillmentItems");
+
+  order.orderFulfillments.reduce((map, fulfillment) => {
     fulfillment.orderFulfillmentItems?.reduce((map, item) => {
       const dist = map[item.orderItemId] ??= {
         pending: 0,
