@@ -1,0 +1,101 @@
+<div class="row">
+  <!-- Header -->
+  <detail-header text="Receiving"
+                 subtext="Assists in finding packages and orders based on received items, and provides tools to mark them as received"
+                 class="mt-3" />
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="input-group mt-3">
+      <span class="input-group-text">
+        <span class="bi bi-search"></span>
+      </span>
+      <input type="text"
+             class="form-control"
+             placeholder="Search order, package, sender, item description, etc." />
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-xl-4 col-lg-4 col-md-6">
+
+    <div class="box mt-3">
+      <div class="box-title mt-2 d-flex align-items-center">
+        <h5 class="ms-2">Active shipments</h5>
+        <div style="flex-grow: 1"></div>
+      </div>
+
+      @for (record of records; track record.id) {
+      <div class="box box-item h-100 mt-3" [class.active]="selectedRecord === record">
+        <div class="mt-3 d-flex align-items-center">
+          <h6 class="mb-0">
+            {{getLabelFor(record)}}
+          </h6>
+        </div>
+
+        @if (isOrder(record)) {
+        @let distribution = getDistributionFor(record);
+        <div class="d-flex flex-column mt-1">
+          <div class="w-100">
+            <div class="progress" style="height: 12px; border: 1px solid var(--bs-border-color-translucent);" role="progressbar" aria-label="Item distribution">
+              <div class="progress-bar bg-success" [style.width.%]="distribution.receivedPercentage * 100"></div>
+              <div class="progress-bar bg-info" [style.width.%]="distribution.shippedPercentage * 100"></div>
+              <div class="progress-bar bg-secondary" [style.width.%]="distribution.pendingPercentage * 100"></div>
+              <div class="progress-bar bg-dark" [style.width.%]="distribution.unallocatedPercentage * 100"></div>
+              <div class="progress-bar bg-danger" [style.width.%]="distribution.missingPercentage * 100"></div>
+            </div>
+          </div>
+          <div class="w-100 text-start text-muted ps-1 pe-1" style="font-size: 12px;">
+            {{getDistributionLabelFor(record)}}
+          </div>
+        </div>
+
+        <hr class="mt-2 mb-0" />
+
+        <ul class="nav flex-column mt-2">
+          @for (fulfillment of record.orderFulfillments; track fulfillment.id) {
+          <li class="nav-item">
+            <a class="nav-link" [class.active]="selectedRecord === fulfillment"
+               style="padding: 4px 8px; font-size: 14px;"
+               href="javascript:void(0);"
+               (click)="selectedRecord = fulfillment; $event.stopPropagation()">
+              {{getLabelFor(fulfillment)}}
+            </a>
+          </li>
+          }
+        </ul>
+        }
+
+        <a class="stretched-link"
+           href="javascript:void(0);"
+           (click)="selectedRecord = record"></a>
+      </div>
+      }
+    </div>
+
+  </div>
+
+  <div class="col">
+
+    <div class="box mt-3">
+      @if (selectedRecord) {
+      <div class="mt-3 d-flex align-items-center">
+        <h5 class="mb-0">
+          {{getLabelFor(selectedRecord)}}
+        </h5>
+      </div>
+      } @else {
+      <div class="mt-3 d-flex align-items-center">
+        <h5>
+          <span class="bi bi-info-circle text-info"></span>
+          Info
+        </h5>
+      </div>
+      In order for packages and orders to be available for receiving here, they first must be created. Use the sidebar to head to the packages or orders pages to create one.
+      }
+    </div>
+
+  </div>
+</div>

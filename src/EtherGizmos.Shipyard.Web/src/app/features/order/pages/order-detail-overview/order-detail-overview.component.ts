@@ -268,7 +268,7 @@ interface FulfillmentNumber {
   total: number;
 }
 
-interface FulfillmentDistribution {
+export interface FulfillmentDistribution {
   unallocated: number;
   unallocatedPercentage: number;
   pending: number;

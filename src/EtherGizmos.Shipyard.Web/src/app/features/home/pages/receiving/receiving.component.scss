@@ -1,0 +1,38 @@
+.nav-item {
+  z-index: 2;
+}
+
+.nav-link {
+  &.active {
+    background-color: color-mix(
+      in srgb,
+      color-mix(
+        in srgb,
+        var(--bs-primary) 80%,
+        white
+      ) 35%,
+      transparent
+    );
+    border-radius: 5px;
+  }
+}
+
+.stretched-link::after {
+  z-index: 1;
+}
+
+.box.box-item {
+  color: var(--bs-link-color);
+
+  &:hover {
+    color: var(--bs-link-hover-color);
+  }
+
+  &.active {
+    border-left: 3px solid color-mix(
+      in srgb,
+      var(--bs-primary) 80%,
+      white
+    );
+  }
+}

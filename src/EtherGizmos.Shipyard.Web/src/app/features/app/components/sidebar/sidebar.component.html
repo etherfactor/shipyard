@@ -24,6 +24,16 @@
       Dashboard
     </a>
 
+    <!-- Receiving Desk -->
+    <a [routerLink]="['/receiving']"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }"
+       class="list-group-item list-group-item-action d-flex align-items-center"
+       (click)="dismiss(0)">
+      <i class="bi bi-mailbox-flag me-2"></i>
+      Receiving Desk
+    </a>
+
     <!-- Orders -->
     @if (hasCapability(SecurableType.Order, PermissionId.Read)) {
     <a [routerLink]="['/orders']"

@@ -81,6 +81,12 @@ public class PackageDTOProfile : Profile
         toDto.MapMember(dest => dest.NextPollAt, src => src.NextPollAt);
         toDto.MapMember(dest => dest.LastTrackingStatusType, src => src.LastTrackingStatusTypeId);
         toDto.MapMember(dest => dest.IsDelivered, src => src.IsDelivered);
+        toDto.MapMember(dest => dest.ReceivedAt, src => src.ReceivedAt);
+        toDto.MapMember(dest => dest.ReceivedByUserId, src => src.ReceivedByUserId);
+        toDto.MapMember(dest => dest.ReceivedByUser, src => src.ReceivedByUser, opt => opt.ExplicitExpansion());
+        toDto.MapMember(dest => dest.ResolvedAt, src => src.ResolvedAt);
+        toDto.MapMember(dest => dest.ResolvedByUserId, src => src.ResolvedByUserId);
+        toDto.MapMember(dest => dest.ResolvedByUser, src => src.ResolvedByUser, opt => opt.ExplicitExpansion());
         toDto.MapMember(dest => dest.TrackingUpdates, src => src.TrackingUpdates, opt => opt.ExplicitExpansion());
 
         var fromDto = mapper.CreateMap<PackageDTO, Package>();
@@ -89,6 +95,8 @@ public class PackageDTOProfile : Profile
         fromDto.MapMember(dest => dest.TrackingNumber, src => src.TrackingNumber);
         fromDto.MapMember(dest => dest.EstimatedDeliveryAt, src => src.EstimatedDeliveryAt);
         fromDto.MapMember(dest => dest.Contents, src => src.Contents);
+        fromDto.MapMember(dest => dest.ReceivedAt, src => src.ReceivedAt);
+        fromDto.MapMember(dest => dest.ResolvedAt, src => src.ResolvedAt);
     })
     { }
 }

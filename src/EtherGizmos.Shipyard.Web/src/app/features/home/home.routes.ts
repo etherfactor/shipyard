@@ -20,4 +20,21 @@ export const HOME_ROUTES: ExtendedRoute[] = [
       parentBreadcrumbs: [],
     },
   },
+  {
+    path: "receiving",
+    pathMatch: "full",
+    loadComponent: () => import("./pages/receiving/receiving.component").then(m => m.ReceivingComponent),
+    title: "Shipyard | Receiving Desk",
+    canActivate: [
+      authorizationGuard(SecurableType.Package, PermissionId.Read),
+      authorizationGuard(SecurableType.Order, PermissionId.Read),
+    ],
+    data: {
+      breadcrumb: {
+        label: "Receiving Desk",
+        link: "/receiving",
+      },
+      parentBreadcrumbs: [],
+    },
+  },
 ];
